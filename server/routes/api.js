@@ -38,9 +38,11 @@ router.post('/login', loginRateLimit, async (req, res) => {
         const user = await validateUserLogin(username, password);
         if (user) {
             const token = signUserToken(user.id);
-            recordUserLogin(user.id).catch(function () {
-                // Last-seen timestamp can lag; do not delay sign-in
-            });
+            try {
+                await recordUserLogin(user.id);
+            } catch (loginStampError) {
+                console.error('Login timestamp save failed:', loginStampError.message);
+            }
             return res.json({
                 success: true,
                 userId: user.id,

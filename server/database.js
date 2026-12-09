@@ -533,7 +533,7 @@ function enrichUserSession(user) {
 }
 
 async function recordUserLogin(userId) {
-    const data = await getData();
+    const data = await getData({ fresh: true });
     const user = findUserById(data, userId);
     if (!user) {
         return;
